@@ -144,6 +144,7 @@ public class OrgSecProtocolMapper extends AbstractOIDCProtocolMapper
             String authToken = mappingModel.getConfig().get(CONFIG_AUTH_TOKEN);
             int timeout = parseTimeout(mappingModel.getConfig().get(CONFIG_TIMEOUT));
             String claimName = getClaimName(mappingModel);
+            boolean includeMemberships = getIncludeMemberships(mappingModel);
 
             // Fetch person from API
             PersonApiClient apiClient = new PersonApiClient(apiUrl, authType, authToken, timeout);
@@ -156,7 +157,7 @@ public class OrgSecProtocolMapper extends AbstractOIDCProtocolMapper
 
             // Build claims
             ClaimsBuilder claimsBuilder = new ClaimsBuilder();
-            Map<String, Object> claims = claimsBuilder.buildClaims(person);
+            Map<String, Object> claims = claimsBuilder.buildClaims(person, includeMemberships);
 
             // Set claim on token
             token.getOtherClaims().put(claimName, claims);
@@ -180,5 +181,10 @@ public class OrgSecProtocolMapper extends AbstractOIDCProtocolMapper
     private String getClaimName(ProtocolMapperModel mappingModel) {
         String claimName = mappingModel.getConfig().get(CONFIG_CLAIM_NAME);
         return claimName != null && !claimName.isEmpty() ? claimName : "orgsec";
+    }
+
+    private boolean getIncludeMemberships(ProtocolMapperModel mappingModel) {
+        String configured = mappingModel.getConfig().get(CONFIG_INCLUDE_MEMBERSHIPS);
+        return configured == null || Boolean.parseBoolean(configured);
     }
 }

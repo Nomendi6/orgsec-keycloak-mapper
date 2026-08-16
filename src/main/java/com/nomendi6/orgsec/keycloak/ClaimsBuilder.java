@@ -22,6 +22,17 @@ public class ClaimsBuilder {
      * @return claims map suitable for JWT token
      */
     public Map<String, Object> buildClaims(PersonDTO person) {
+        return buildClaims(person, true);
+    }
+
+    /**
+     * Build OrgSec claims and optionally include organization memberships.
+     *
+     * @param person the person data
+     * @param includeMemberships whether the memberships claim is emitted
+     * @return claims map suitable for a JWT token
+     */
+    public Map<String, Object> buildClaims(PersonDTO person, boolean includeMemberships) {
         Map<String, Object> claims = new HashMap<>();
 
         // Version
@@ -47,8 +58,15 @@ public class ClaimsBuilder {
 
         claims.put("person", personClaim);
 
-        // Memberships
-        List<Map<String, Object>> membershipsList = new ArrayList<>();
+        if (includeMemberships) {
+            claims.put("memberships", buildMemberships(person));
+        }
+
+        return claims;
+    }
+
+    private List<Map<String, Object>> buildMemberships(PersonDTO person) {
+        List<Map<String, Object>> memberships = new ArrayList<>();
 
         if (person.getMemberships() != null) {
             for (OrganizationMembershipDTO membership : person.getMemberships()) {
@@ -63,12 +81,10 @@ public class ClaimsBuilder {
                     membershipClaim.put("positionRoleIds", new ArrayList<>());
                 }
 
-                membershipsList.add(membershipClaim);
+                memberships.add(membershipClaim);
             }
         }
 
-        claims.put("memberships", membershipsList);
-
-        return claims;
+        return memberships;
     }
 }
