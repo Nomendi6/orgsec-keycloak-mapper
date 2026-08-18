@@ -11,8 +11,13 @@
     <packaging>jar</packaging>
 
     <name>OrgSec Keycloak Mapper</name>
-    <description>Keycloak custom protocol mapper for OrgSec Person claims</description>
+    <description>Keycloak protocol mapper that calls the OrgSec Person API and adds versioned orgsec claims to access tokens</description>
     <url>https://github.com/Nomendi6/orgsec-keycloak-mapper</url>
+    <inceptionYear>2026</inceptionYear>
+    <organization>
+        <name>Nomendi 6 d.o.o.</name>
+        <url>https://nomendi6.com</url>
+    </organization>
 
     <licenses>
         <license>
@@ -42,7 +47,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <project.build.outputTimestamp>2026-08-16T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-08-18T15:14:23Z</project.build.outputTimestamp>
 
         <keycloak.version>26.4.5</keycloak.version>
         <jackson.version>2.19.2</jackson.version>

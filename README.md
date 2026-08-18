@@ -103,8 +103,9 @@ Hashed files in `contracts/` (see `SHA256SUMS`):
 
 ## Maven Central release
 
-Manual Central Portal profile. See [RELEASING.md](RELEASING.md). Publishing is
-not automatic.
+Manual Central Portal profile. See [RELEASING.md](RELEASING.md) and
+[CHANGELOG.md](CHANGELOG.md). Publishing is not automatic. `central.skipPublishing`
+defaults to `true`.
 
 ## License
 
