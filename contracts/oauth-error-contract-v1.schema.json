@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orgsec.nomendi6.com/contracts/oauth-error-contract-v1.schema.json",
+  "title": "OrgSec token-endpoint public error",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error", "error_description", "orgsec_class"],
+  "properties": {
+    "error": {
+      "enum": [
+        "orgsec_access_denied",
+        "orgsec_temporarily_unavailable",
+        "orgsec_server_error"
+      ]
+    },
+    "error_description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "orgsec_class": {
+      "enum": ["ORGSEC_DENIED", "ORGSEC_UNAVAILABLE", "ORGSEC_FAILURE"]
+    },
+    "orgsec_recovery": {
+      "enum": ["restart_authorization", "repeat_token_request"]
+    },
+    "orgsec_retryable": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "orgsec_class": { "const": "ORGSEC_DENIED" } }, "required": ["orgsec_class"] },
+      "then": {
+        "properties": { "error": { "const": "orgsec_access_denied" } },
+        "not": { "required": ["orgsec_recovery"] }
+      }
+    },
+    {
+      "if": { "properties": { "orgsec_class": { "const": "ORGSEC_FAILURE" } }, "required": ["orgsec_class"] },
+      "then": {
+        "properties": { "error": { "const": "orgsec_server_error" } },
+        "not": { "required": ["orgsec_recovery"] }
+      }
+    },
+    {
+      "if": { "properties": { "orgsec_class": { "const": "ORGSEC_UNAVAILABLE" } }, "required": ["orgsec_class"] },
+      "then": {
+        "required": ["error", "orgsec_recovery", "orgsec_retryable"],
+        "properties": { "error": { "const": "orgsec_temporarily_unavailable" } }
+      }
+    }
+  ],
+  "x-http": {
+    "ORGSEC_DENIED": { "status": 400 },
+    "ORGSEC_UNAVAILABLE": { "status": 503, "retryAfterOnRepeatableGrant": 5 },
+    "ORGSEC_FAILURE": { "status": 500 }
+  },
+  "x-diagnosticMap": {
+    "PERSON_REQUIRED": "ORGSEC_DENIED",
+    "IDENTITY_MISMATCH": "ORGSEC_DENIED",
+    "MEMBERSHIP_INVALID": "ORGSEC_DENIED",
+    "CLAIM_TOO_LARGE": "ORGSEC_DENIED",
+    "CALLBACK_RATE_LIMITED": "ORGSEC_UNAVAILABLE",
+    "CALLBACK_UPSTREAM_UNAVAILABLE": "ORGSEC_UNAVAILABLE",
+    "CALLBACK_TIMEOUT": "ORGSEC_UNAVAILABLE",
+    "BULKHEAD_REJECTED": "ORGSEC_UNAVAILABLE",
+    "CALLBACK_AUTH_FAILED": "ORGSEC_FAILURE",
+    "TOKEN_RESPONSE_INVALID": "ORGSEC_FAILURE",
+    "PERSON_RESPONSE_INVALID": "ORGSEC_FAILURE",
+    "MAPPER_CONFIG_INVALID": "ORGSEC_FAILURE",
+    "VAULT_SECRET_UNAVAILABLE": "ORGSEC_FAILURE",
+    "MAPPER_INTERNAL_ERROR": "ORGSEC_FAILURE"
+  },
+  "x-notes": [
+    "Diagnostic IDs are not public body fields.",
+    "authorization_code 503 uses orgsec_recovery=restart_authorization and orgsec_retryable=false; no Retry-After.",
+    "refresh_token and password 503 use orgsec_recovery=repeat_token_request, orgsec_retryable=true and Retry-After: 5."
+  ]
+}

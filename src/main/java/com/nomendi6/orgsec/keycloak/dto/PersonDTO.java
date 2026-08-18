@@ -11,6 +11,9 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class PersonDTO {
 
+    @JsonProperty("version")
+    private String version;
+
     @JsonProperty("id")
     private Long id;
 
@@ -33,6 +36,14 @@ public class PersonDTO {
     private List<OrganizationMembershipDTO> memberships;
 
     public PersonDTO() {
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
     }
 
     public Long getId() {

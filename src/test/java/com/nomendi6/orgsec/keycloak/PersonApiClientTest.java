@@ -76,6 +76,49 @@ class PersonApiClientTest {
     }
 
     @Test
+    void distinguishesPersonNotFoundFromContractBreaking404() throws IOException {
+        startServer(exchange -> respond(exchange, 404, "{\"code\":\"PERSON_NOT_FOUND\"}"));
+        PersonFetchOutcome found = new PersonApiClient(apiUrl(), "bearer", "token", 2)
+                .fetchPersonOutcome("missing");
+        assertEquals(PersonFetchOutcome.Kind.PERSON_NOT_FOUND, found.kind());
+        server.stop(0);
+
+        startServer(exchange -> respond(exchange, 404, "{}"));
+        PersonFetchOutcome invalid = new PersonApiClient(apiUrl(), "bearer", "token", 2)
+                .fetchPersonOutcome("missing");
+        assertEquals(PersonFetchOutcome.Kind.RESPONSE_INVALID, invalid.kind());
+        assertEquals(OrgSecDiagnostic.PERSON_RESPONSE_INVALID, PersonApiClient.diagnosticFor(invalid).orElseThrow());
+    }
+
+    @Test
+    void rejectsOversizeOrNonJsonSuccess() throws IOException {
+        startServer(exchange -> {
+            byte[] body = new byte[PersonApiClient.MAX_BODY_BYTES + 1];
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        assertEquals(
+                PersonFetchOutcome.Kind.RESPONSE_INVALID,
+                new PersonApiClient(apiUrl(), "bearer", "token", 2).fetchPersonOutcome("user-42").kind()
+        );
+        server.stop(0);
+
+        startServer(exchange -> {
+            byte[] bytes = "{\"id\":42}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/plain");
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        assertEquals(
+                PersonFetchOutcome.Kind.RESPONSE_INVALID,
+                new PersonApiClient(apiUrl(), "bearer", "token", 2).fetchPersonOutcome("user-42").kind()
+        );
+    }
+
+    @Test
     void retriesOneServerFailure() throws IOException {
         AtomicInteger requests = new AtomicInteger();
         startServer(exchange -> {

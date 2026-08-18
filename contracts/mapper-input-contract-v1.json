@@ -1,0 +1,37 @@
+{
+  "contractId": "mapper-input-contract-v1",
+  "claimName": {
+    "default": "orgsec",
+    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+    "forbiddenExact": ["sub", "aud", "azp", "iss", "exp", "iat", "jti"],
+    "forbidNested": true
+  },
+  "timeoutSeconds": {
+    "min": 1,
+    "max": 5,
+    "default": 5
+  },
+  "httpHostsAllowedWithoutTls": ["localhost", "127.0.0.1", "::1", "app", "keycloak"],
+  "limits": {
+    "personBodyBytes": 262144,
+    "tokenResponseBodyBytes": 65536,
+    "callbackAccessTokenBytes": 32768,
+    "memberships": 128,
+    "roleIdsPerMembership": 64,
+    "roleIdsTotal": 1024,
+    "scalarUtf8Bytes": 256,
+    "pathId": "^[A-Za-z0-9_]{1,30}$",
+    "pathIdInput": "local-segment or well-formed legacy full path |seg|seg|",
+    "serializedOrgsecClaimBytes": 16384
+  },
+  "qualification": {
+    "personRequired": true,
+    "includeMemberships": true,
+    "claimName": "orgsec"
+  },
+  "notes": [
+    "validateConfig is the Admin hook; setClaim repeats the same config scan because realm import and inline protocolMappers skip Admin validation.",
+    "person.required=false remains legal outside qualification.profile so generated seed users are not locked out.",
+    "Producer emits only the local pathId segment. A well-formed legacy full path is normalized; malformed paths are MEMBERSHIP_INVALID."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orgsec.nomendi6.com/contracts/orgsec-claim-v1.schema.json",
+  "title": "Canonical OrgSec JWT claim produced by mapper 1.x",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "person"],
+  "properties": {
+    "version": { "const": "1.0" },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string" },
+        "relatedUserId": { "type": "string" },
+        "relatedUserLogin": { "type": "string" },
+        "defaultCompanyId": { "type": "integer" },
+        "defaultOrgunitId": { "type": "integer" }
+      }
+    },
+    "memberships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["organizationId", "pathId", "positionRoleIds"],
+        "properties": {
+          "organizationId": { "type": "integer" },
+          "companyId": { "type": "integer" },
+          "pathId": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,30}$" },
+          "positionRoleIds": {
+            "type": "array",
+            "items": { "type": "integer" }
+          }
+        }
+      }
+    }
+  }
+}

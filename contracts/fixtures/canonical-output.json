@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "person": {
+    "id": 42,
+    "name": "Example Person",
+    "relatedUserId": "user-42",
+    "relatedUserLogin": "example",
+    "defaultCompanyId": 7,
+    "defaultOrgunitId": 11
+  },
+  "memberships": [
+    {
+      "organizationId": 7,
+      "companyId": 1,
+      "pathId": "c1",
+      "positionRoleIds": [10, 20]
+    },
+    {
+      "organizationId": 11,
+      "companyId": 7,
+      "pathId": "ow",
+      "positionRoleIds": [101, 102]
+    }
+  ]
+}

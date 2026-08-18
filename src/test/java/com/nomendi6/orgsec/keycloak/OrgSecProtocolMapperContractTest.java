@@ -50,10 +50,20 @@ class OrgSecProtocolMapperContractTest {
                 OrgSecProtocolMapper.CONFIG_API_URL,
                 OrgSecProtocolMapper.CONFIG_AUTH_TYPE,
                 OrgSecProtocolMapper.CONFIG_AUTH_TOKEN,
+                OrgSecProtocolMapper.CONFIG_TOKEN_URL,
+                OrgSecProtocolMapper.CONFIG_CLIENT_ID,
+                OrgSecProtocolMapper.CONFIG_CLIENT_SECRET_VAULT,
+                OrgSecProtocolMapper.CONFIG_AUTH_SCOPE,
                 OrgSecProtocolMapper.CONFIG_TIMEOUT,
                 OrgSecProtocolMapper.CONFIG_CLAIM_NAME,
-                OrgSecProtocolMapper.CONFIG_INCLUDE_MEMBERSHIPS
+                OrgSecProtocolMapper.CONFIG_INCLUDE_MEMBERSHIPS,
+                OrgSecProtocolMapper.CONFIG_PERSON_REQUIRED,
+                OrgSecProtocolMapper.CONFIG_QUALIFICATION_PROFILE
         )));
+        assertEquals("false", properties.get(OrgSecProtocolMapper.CONFIG_PERSON_REQUIRED).getDefaultValue());
+        assertEquals("false", properties.get(OrgSecProtocolMapper.CONFIG_QUALIFICATION_PROFILE).getDefaultValue());
+        assertTrue(properties.get(OrgSecProtocolMapper.CONFIG_AUTH_TYPE).getOptions()
+                .contains(OrgSecProtocolMapper.AUTH_OAUTH_CLIENT_CREDENTIALS));
         assertTrue(properties.get(OrgSecProtocolMapper.CONFIG_AUTH_TOKEN).isSecret());
         assertEquals("true", properties.get(OrgSecProtocolMapper.CONFIG_INCLUDE_MEMBERSHIPS).getDefaultValue());
     }
@@ -76,10 +86,11 @@ class OrgSecProtocolMapperContractTest {
                 {
                   "id": 42,
                   "relatedUserId": "user-42",
+                  "relatedUserLogin": "user-42",
                   "memberships": [{
                     "organizationId": 11,
                     "companyId": 7,
-                    "pathId": "|root|ow|",
+                    "pathId": "ow",
                     "positionRoleIds": [101, 102]
                   }]
                 }
@@ -109,10 +120,11 @@ class OrgSecProtocolMapperContractTest {
                 {
                   "id": 42,
                   "relatedUserId": "user-42",
+                  "relatedUserLogin": "user-42",
                   "memberships": [{
                     "organizationId": 11,
                     "companyId": 7,
-                    "pathId": "|root|ow|",
+                    "pathId": "ow",
                     "positionRoleIds": [101, 102]
                   }]
                 }
@@ -167,7 +179,29 @@ class OrgSecProtocolMapperContractTest {
     }
 
     private static UserSessionModel userSession(String userId) {
-        UserModel user = proxy(UserModel.class, "getId", userId);
+        UserModel user = (UserModel) java.lang.reflect.Proxy.newProxyInstance(
+                UserModel.class.getClassLoader(),
+                new Class<?>[]{UserModel.class},
+                (instance, method, args) -> {
+                    if ("getId".equals(method.getName()) || "getUsername".equals(method.getName())) {
+                        return userId;
+                    }
+                    if ("toString".equals(method.getName())) {
+                        return "UserModelTestProxy";
+                    }
+                    Class<?> returnType = method.getReturnType();
+                    if (!returnType.isPrimitive()) {
+                        return null;
+                    }
+                    if (returnType == boolean.class) {
+                        return false;
+                    }
+                    if (returnType == char.class) {
+                        return '\0';
+                    }
+                    return 0;
+                }
+        );
         return proxy(UserSessionModel.class, "getUser", user);
     }
 
